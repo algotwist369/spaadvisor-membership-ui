@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { env } from '../env';
 import { attachResponseDecryption } from './decrypt';
+import { readStoredString } from '../storage';
 
 const api = axios.create({
   baseURL: env.NEXT_PUBLIC_API_URL,
@@ -13,7 +14,7 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('token');
+      const token = readStoredString('token');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }

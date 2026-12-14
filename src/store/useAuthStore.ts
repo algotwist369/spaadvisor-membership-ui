@@ -1,11 +1,12 @@
 import { create } from 'zustand';
-import type { AuthState } from '@/types';
+import type { AuthState, User } from '@/types';
 import api from '@/lib/api';
+import { readStoredJson, readStoredString } from '@/lib/storage';
 
 export const useAuthStore = create<AuthState>((set) => ({
-  user: typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user') || 'null') : null,
-  token: typeof window !== 'undefined' ? localStorage.getItem('token') : null,
-  isAuthenticated: typeof window !== 'undefined' ? !!localStorage.getItem('token') : false,
+  user: readStoredJson<User>('user'),
+  token: readStoredString('token'),
+  isAuthenticated: !!readStoredString('token'),
 
   requestOtp: async (name: string, mobileNumber: string) => {
     try {
@@ -25,7 +26,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       
       if (typeof window !== 'undefined') {
         localStorage.setItem('token', token);
-        localStorage.setItem('user', JSON.stringify(client));
+        localStorage.setItem('user', JSON.stringify(client ?? null));
       }
       
       set({ 

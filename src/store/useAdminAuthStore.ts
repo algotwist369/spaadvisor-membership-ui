@@ -1,6 +1,7 @@
 import { create } from "zustand";
-import type { AdminAuthState } from "@/types";
+import type { AdminAuthState, AdminUser } from "@/types";
 import adminApi from "@/lib/api/admin";
+import { readStoredJson, readStoredString } from "@/lib/storage";
 
 function getErrorMessage(error: unknown, fallback: string) {
   if (
@@ -21,13 +22,10 @@ function getErrorMessage(error: unknown, fallback: string) {
 }
 
 export const useAdminAuthStore = create<AdminAuthState>((set) => ({
-  user:
-    typeof window !== "undefined"
-      ? JSON.parse(localStorage.getItem("adminUser") || "null")
-      : null,
-  token: typeof window !== "undefined" ? localStorage.getItem("adminToken") : null,
-  role: typeof window !== "undefined" ? localStorage.getItem("adminRole") : null,
-  isAuthenticated: typeof window !== "undefined" ? !!localStorage.getItem("adminToken") : false,
+  user: readStoredJson<AdminUser>("adminUser"),
+  token: readStoredString("adminToken"),
+  role: readStoredString("adminRole"),
+  isAuthenticated: !!readStoredString("adminToken"),
 
   requestOtp: async (mobileNumber: string) => {
     try {

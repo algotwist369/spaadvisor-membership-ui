@@ -1,6 +1,7 @@
 import axios from "axios";
 import { env } from "../env";
 import { attachResponseDecryption } from "./decrypt";
+import { readStoredString } from "../storage";
 
 const adminApi = axios.create({
   baseURL: env.NEXT_PUBLIC_API_URL,
@@ -12,7 +13,7 @@ const adminApi = axios.create({
 adminApi.interceptors.request.use(
   (config) => {
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("adminToken");
+      const token = readStoredString("adminToken");
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }

@@ -3,8 +3,7 @@ import { z } from "zod";
 const envSchema = z.object({
   NEXT_PUBLIC_API_URL: z.string().url(),
   NEXT_PUBLIC_RAZORPAY_KEY: z.string().min(1),
-  // Key for decrypting `{ _enc: true }` API responses. Optional so a missing key
-  // never takes the whole app down; encrypted responses then fail as normal errors.
+  // Optional: decrypt.ts falls back to a built-in key when this is not set
   NEXT_PUBLIC_RESPONSE_ENCRYPTION_KEY: z.string().min(1).optional(),
 });
 
