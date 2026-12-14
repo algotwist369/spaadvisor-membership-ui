@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useSyncExternalStore } from 'react';
 import { Sidebar } from './Sidebar';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useRouter, usePathname } from 'next/navigation';
+
+const subscribeNoop = () => () => {};
 
 export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -13,11 +15,12 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
   // Allow access to 'plans' without authentication
   const isPublicRoute = pathname === '/plans';
 
-  const [isMounted, setIsMounted] = React.useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  // false during server render and hydration, true once running in the browser
+  const isMounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
     if (isMounted && !isAuthenticated && !isPublicRoute) {

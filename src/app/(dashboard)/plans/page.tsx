@@ -11,6 +11,19 @@ import { env } from '@/lib/env';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useWalletStore } from '@/store/useWalletStore';
 import type { MembershipPlan } from '@/types';
+import { getErrorMessage } from '@/lib/errors';
+
+// Minimal typing for the Razorpay Checkout script loaded on the page
+type RazorpaySuccessResponse = {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+};
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
+}
 
 const Plans: React.FC = () => {
   const [plans, setPlans] = useState<MembershipPlan[]>([]);
@@ -38,7 +51,7 @@ const Plans: React.FC = () => {
           return;
         }
         setPlans(response.data);
-      } catch (err: any) {
+      } catch (err) {
         setError('Failed to load membership plans. Please try again later.');
         console.error(err);
       } finally {
@@ -83,7 +96,7 @@ const Plans: React.FC = () => {
         name: 'SpaAdvisor',
         description: `Purchase ${selectedPlan.name}`,
         order_id: orderId,
-        handler: async (response: any) => {
+        handler: async (response: RazorpaySuccessResponse) => {
           try {
             // 3. Verify Payment
             await api.post('/portal/verify-payment', {
@@ -98,7 +111,7 @@ const Plans: React.FC = () => {
             alert('Membership assigned successfully!');
             await fetchWallet();
             router.push('/dashboard');
-          } catch (err) {
+          } catch {
             alert('Payment verification failed. Please contact support.');
           } finally {
             setIsProcessing(false);
@@ -118,11 +131,14 @@ const Plans: React.FC = () => {
         }
       };
 
-      const rzp = new (window as any).Razorpay(options);
+      if (!window.Razorpay) {
+        throw new Error('Payment service failed to load. Please refresh the page and try again.');
+      }
+      const rzp = new window.Razorpay(options);
       rzp.open();
 
-    } catch (err: any) {
-      alert(err.response?.data?.message || err.message || 'Failed to initialize payment');
+    } catch (err) {
+      alert(getErrorMessage(err, 'Failed to initialize payment'));
       setIsProcessing(false);
     }
   };

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Key, Phone, Shield, ArrowLeft } from "lucide-react";
+import { Key, Phone, ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";

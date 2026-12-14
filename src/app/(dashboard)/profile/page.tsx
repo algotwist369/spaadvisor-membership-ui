@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Calendar, IdCard, Phone, RefreshCw, ShieldCheck, User } from "lucide-react";
+import { Calendar, IdCard, Phone, ShieldCheck, User } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/store/useAuthStore";

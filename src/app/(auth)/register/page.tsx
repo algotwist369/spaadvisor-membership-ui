@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Phone, User, Key, ArrowLeft } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { getErrorMessage } from '@/lib/errors';
 
 export default function Register() {
   const [step, setStep] = useState<'DETAILS' | 'OTP'>('DETAILS');
@@ -26,8 +27,8 @@ export default function Register() {
     try {
       await requestOtp(name, mobileNumber);
       setStep('OTP');
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Something went wrong. Please try again.'));
     } finally {
       setIsLoading(false);
     }
@@ -40,8 +41,8 @@ export default function Register() {
     try {
       await verifyOtp(name, mobileNumber, otp);
       router.push('/dashboard');
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Something went wrong. Please try again.'));
     } finally {
       setIsLoading(false);
     }

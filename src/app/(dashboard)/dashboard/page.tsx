@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Card } from '@/components/ui/Card';
-import { Wallet, Calendar, ArrowUpRight, ArrowDownLeft, Sparkles } from 'lucide-react';
+import { Wallet, Calendar, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 
 import { useWalletStore } from '@/store/useWalletStore';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -60,7 +60,7 @@ const Dashboard: React.FC = () => {
     <div className="space-y-8">
       <header>
         <h1 className="text-3xl font-bold text-secondary-900 mb-2">Welcome back, {user.name}</h1>
-        <p className="text-secondary-500">Here's what's happening with your membership today.</p>
+        <p className="text-secondary-500">Here&apos;s what&apos;s happening with your membership today.</p>
       </header>
 
       {/* Stats Grid */}

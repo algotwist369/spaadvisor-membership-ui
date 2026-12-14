@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { AuthState, User } from '@/types';
 import api from '@/lib/api';
+import { getErrorMessage } from '@/lib/errors';
 import { readStoredJson, readStoredString } from '@/lib/storage';
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -11,8 +12,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   requestOtp: async (name: string, mobileNumber: string) => {
     try {
       await api.post('/portal/request-otp', { name, mobileNumber });
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Failed to send OTP');
+    } catch (error) {
+      throw new Error(getErrorMessage(error, 'Failed to send OTP'));
     }
   },
 
@@ -34,8 +35,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         token, 
         isAuthenticated: true 
       });
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || error.message || 'Invalid OTP');
+    } catch (error) {
+      throw new Error(getErrorMessage(error, 'Invalid OTP'));
     }
   },
 
@@ -52,7 +53,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       if (typeof window !== 'undefined') {
         localStorage.setItem('user', JSON.stringify(userData));
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Failed to fetch profile:', error);
     }
   },

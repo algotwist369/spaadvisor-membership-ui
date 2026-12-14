@@ -15,19 +15,6 @@ import { env } from '../env';
 const FALLBACK_RESPONSE_ENCRYPTION_KEY = 'stranger-membership-key-2026-prod';
 const RESPONSE_ENCRYPTION_KEY =
   env.NEXT_PUBLIC_RESPONSE_ENCRYPTION_KEY || FALLBACK_RESPONSE_ENCRYPTION_KEY;
-const RESPONSE_ENCRYPTION_KEY_SOURCE = env.NEXT_PUBLIC_RESPONSE_ENCRYPTION_KEY
-  ? '.env (NEXT_PUBLIC_RESPONSE_ENCRYPTION_KEY)'
-  : 'built-in fallback';
-
-// TEMP: verification log, remove once decryption is confirmed working
-let keyLogged = false;
-const logKeyOnce = (): void => {
-  if (keyLogged) return;
-  keyLogged = true;
-  console.log(
-    `[decrypt] TEMP key check: using ${RESPONSE_ENCRYPTION_KEY_SOURCE} key "${RESPONSE_ENCRYPTION_KEY}"`
-  );
-};
 
 const CIPHER = {
   algorithm: 'AES-CBC' as const,
@@ -54,7 +41,6 @@ const base64ToBytes = (b64: string): Uint8Array<ArrayBuffer> => {
 let cachedKey: Promise<CryptoKey> | null = null;
 
 const getKey = (): Promise<CryptoKey> => {
-  logKeyOnce(); // TEMP: remove with the log above
   if (!cachedKey) {
     cachedKey = CIPHER.deriveKey(RESPONSE_ENCRYPTION_KEY).then((raw) =>
       crypto.subtle.importKey('raw', raw, { name: CIPHER.algorithm }, false, ['decrypt'])

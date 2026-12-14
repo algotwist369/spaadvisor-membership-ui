@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Sparkles, Phone, User, Key, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Phone, User, Key, ArrowLeft } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { getErrorMessage } from '@/lib/errors';
 
 export default function Login() {
   const [step, setStep] = useState<'DETAILS' | 'OTP'>('DETAILS');
@@ -26,8 +27,8 @@ export default function Login() {
     try {
       await requestOtp(name, mobileNumber);
       setStep('OTP');
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Something went wrong. Please try again.'));
     } finally {
       setIsLoading(false);
     }
@@ -40,8 +41,8 @@ export default function Login() {
     try {
       await verifyOtp(name, mobileNumber, otp);
       router.push('/dashboard');
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Something went wrong. Please try again.'));
     } finally {
       setIsLoading(false);
     }

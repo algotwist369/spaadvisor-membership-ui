@@ -2,24 +2,7 @@ import { create } from "zustand";
 import type { AdminAuthState, AdminUser } from "@/types";
 import adminApi from "@/lib/api/admin";
 import { readStoredJson, readStoredString } from "@/lib/storage";
-
-function getErrorMessage(error: unknown, fallback: string) {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "response" in error &&
-    typeof (error as { response?: { data?: { message?: unknown } } }).response?.data?.message ===
-      "string"
-  ) {
-    return (error as { response?: { data?: { message?: string } } }).response?.data?.message || fallback;
-  }
-
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-
-  return fallback;
-}
+import { getErrorMessage } from "@/lib/errors";
 
 export const useAdminAuthStore = create<AdminAuthState>((set) => ({
   user: readStoredJson<AdminUser>("adminUser"),
