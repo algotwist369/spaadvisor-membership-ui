@@ -7,6 +7,8 @@ const api = axios.create({
   baseURL: env.NEXT_PUBLIC_API_URL,
   headers: {
     'Content-Type': 'application/json',
+    // Tells the backend to encrypt responses with the membership key (see decrypt.ts)
+    'x-encryption-scope': 'membership',
   },
 });
 

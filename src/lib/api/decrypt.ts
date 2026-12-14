@@ -5,9 +5,10 @@ import { env } from '../env';
  * The backend wraps responses as `{ _enc: true, iv: <base64>, data: <base64> }`
  * (header `X-Response-Encrypted: true`). This turns such an envelope back into JSON.
  *
- * ⚠️ The cipher settings below are an assumption (AES-256-CBC, key = SHA-256 of the
- * shared key). Confirm them against the backend's encrypt function: if the
- * backend uses something else, only this block needs to change.
+ * Scheme (verified against the live API): AES-256-CBC, key = SHA-256 of the membership
+ * key. The backend only uses the membership key when the request carries the header
+ * `x-encryption-scope: membership` (set on both axios clients); without it, responses
+ * are encrypted with a different key and cannot be read here.
  */
 // Key from .env (NEXT_PUBLIC_RESPONSE_ENCRYPTION_KEY) if set, otherwise the shared key
 // from the backend team. It ships in the browser bundle either way.
