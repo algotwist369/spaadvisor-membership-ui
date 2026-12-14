@@ -16,7 +16,7 @@ export default function Landing() {
     const fetchPlans = async () => {
       try {
         const response = await api.get('/portal/plans');
-        setPlans(response.data);
+        setPlans(Array.isArray(response.data) ? response.data : []);
       } catch (err) {
         console.error('Failed to load plans:', err);
       } finally {

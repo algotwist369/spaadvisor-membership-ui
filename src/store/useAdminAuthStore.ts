@@ -40,7 +40,11 @@ export const useAdminAuthStore = create<AdminAuthState>((set) => ({
   verifyOtp: async (mobileNumber: string, otp: string) => {
     try {
       const response = await adminApi.post("/users/login/verify-otp", { mobileNumber, otp });
-      const { token, user, role } = response.data;
+      const { token, user, role } = response.data ?? {};
+
+      if (!token) {
+        throw new Error("Could not complete login: the server response could not be read. Please try again later.");
+      }
 
       if (role !== "ADDHEAD") {
         throw new Error("This account is not authorized for the admin dashboard");

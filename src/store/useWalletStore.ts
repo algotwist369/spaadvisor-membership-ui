@@ -1,6 +1,14 @@
 import { create } from 'zustand';
 import type { WalletState, MembershipPlan, Transaction } from '@/types';
 import api from '@/lib/api';
+
+// Accepts `[...]` or `{ data: [...] }`; anything else (e.g. unreadable data) becomes []
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- items are untyped API records
+const toArray = (payload: unknown): any[] => {
+  if (Array.isArray(payload)) return payload;
+  const inner = (payload as { data?: unknown } | null)?.data;
+  return Array.isArray(inner) ? inner : [];
+};
   
 export const useWalletStore = create<WalletState>((set) => ({
   balance: 0,
@@ -12,7 +20,7 @@ export const useWalletStore = create<WalletState>((set) => ({
     try {
       // 1. Fetch Memberships
       const membershipsRes = await api.get('/portal/me/memberships');
-      const memberships = Array.isArray(membershipsRes.data) ? membershipsRes.data : (membershipsRes.data?.data || []);
+      const memberships = toArray(membershipsRes.data);
       // console.log('Fetched Memberships:', memberships);
       
       // Calculate total balance from active memberships
@@ -22,7 +30,7 @@ export const useWalletStore = create<WalletState>((set) => ({
 
       // 2. Fetch Redemptions (Transactions)
       const redemptionsRes = await api.get('/portal/me/redemptions');
-      const redemptions = Array.isArray(redemptionsRes.data) ? redemptionsRes.data : (redemptionsRes.data?.data || []);
+      const redemptions = toArray(redemptionsRes.data);
       // console.log('Fetched Redemptions:', redemptions);
 
       const transactions: Transaction[] = redemptions.map((r: any) => ({

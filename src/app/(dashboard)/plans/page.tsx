@@ -31,6 +31,12 @@ const Plans: React.FC = () => {
     const fetchPlans = async () => {
       try {
         const response = await api.get('/portal/plans');
+        // The API may return a non-array payload (e.g. an encrypted envelope); never pass that to .map
+        if (!Array.isArray(response.data)) {
+          console.error('Unexpected /portal/plans response shape:', response.data);
+          setError('Failed to load membership plans. Please try again later.');
+          return;
+        }
         setPlans(response.data);
       } catch (err: any) {
         setError('Failed to load membership plans. Please try again later.');
@@ -64,7 +70,10 @@ const Plans: React.FC = () => {
         clientId: user._id
       });
 
-      const { orderId, amount, currency } = orderResponse.data;
+      const { orderId, amount, currency } = orderResponse.data ?? {};
+      if (!orderId) {
+        throw new Error('Could not create the payment order. Please try again later.');
+      }
 
       // 2. Open Razorpay Checkout
       const options = {
@@ -113,7 +122,7 @@ const Plans: React.FC = () => {
       rzp.open();
 
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to initialize payment');
+      alert(err.response?.data?.message || err.message || 'Failed to initialize payment');
       setIsProcessing(false);
     }
   };

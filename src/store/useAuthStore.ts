@@ -18,7 +18,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   verifyOtp: async (name: string, mobileNumber: string, otp: string) => {
     try {
       const response = await api.post('/portal/verify-otp', { name, mobileNumber, otp });
-      const { token, client } = response.data;
+      const { token, client } = response.data ?? {};
+      if (!token) {
+        throw new Error('Could not complete login: the server response could not be read. Please try again later.');
+      }
       
       if (typeof window !== 'undefined') {
         localStorage.setItem('token', token);
@@ -31,7 +34,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         isAuthenticated: true 
       });
     } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Invalid OTP');
+      throw new Error(error.response?.data?.message || error.message || 'Invalid OTP');
     }
   },
 
@@ -39,6 +42,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       const response = await api.get('/portal/me');
       const userData = response.data?.data || response.data;
+      // Only accept a real user object, never a string or an encrypted envelope
+      if (!userData || typeof userData !== 'object' || Array.isArray(userData) || '_enc' in userData) {
+        console.error('Unexpected /portal/me response shape:', response.data);
+        return;
+      }
       set({ user: userData });
       if (typeof window !== 'undefined') {
         localStorage.setItem('user', JSON.stringify(userData));

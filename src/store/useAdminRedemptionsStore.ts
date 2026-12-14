@@ -29,10 +29,10 @@ export const useAdminRedemptionsStore = create<AdminRedemptionsState>((set) => (
       });
 
       set({
-        redemptions: response.data.redemptions || [],
-        totalPages: response.data.totalPages || 1,
-        currentPage: response.data.currentPage || page,
-        totalItems: response.data.totalItems || 0,
+        redemptions: Array.isArray(response.data?.redemptions) ? response.data.redemptions : [],
+        totalPages: response.data?.totalPages || 1,
+        currentPage: response.data?.currentPage || page,
+        totalItems: response.data?.totalItems || 0,
         isLoading: false,
       });
     } catch {

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { env } from "../env";
+import { attachResponseDecryption } from "./decrypt";
 
 const adminApi = axios.create({
   baseURL: env.NEXT_PUBLIC_API_URL,
@@ -21,6 +22,9 @@ adminApi.interceptors.request.use(
   },
   (error) => Promise.reject(error)
 );
+
+// Decrypt `{ _enc: true }` responses before any other response handling
+attachResponseDecryption(adminApi);
 
 adminApi.interceptors.response.use(
   (response) => response,

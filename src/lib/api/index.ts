@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { env } from '../env';
+import { attachResponseDecryption } from './decrypt';
 
 const api = axios.create({
   baseURL: env.NEXT_PUBLIC_API_URL,
@@ -23,6 +24,9 @@ api.interceptors.request.use(
     return Promise.reject(error);
   }
 );
+
+// Decrypt `{ _enc: true }` responses before any other response handling
+attachResponseDecryption(api);
 
 // Add a response interceptor to handle 401 errors
 api.interceptors.response.use(

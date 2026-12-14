@@ -28,7 +28,7 @@ export const useAdminMembershipsStore = create<AdminMembershipsState>((set) => (
         },
       });
 
-      const items = response.data.memberships || [];
+      const items = Array.isArray(response.data?.memberships) ? response.data.memberships : [];
       const filteredItems =
         statusFilter === "All"
           ? items
@@ -36,9 +36,9 @@ export const useAdminMembershipsStore = create<AdminMembershipsState>((set) => (
 
       set({
         memberships: filteredItems,
-        totalPages: response.data.totalPages || 1,
-        currentPage: response.data.currentPage || page,
-        totalItems: response.data.totalItems || 0,
+        totalPages: response.data?.totalPages || 1,
+        currentPage: response.data?.currentPage || page,
+        totalItems: response.data?.totalItems || 0,
         isLoading: false,
       });
     } catch {
